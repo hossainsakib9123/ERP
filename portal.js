@@ -476,48 +476,41 @@
   ];
 
   ];
-  var INITIAL_APPLICATIONS = [
+   var SCHOOL_ACHIEVEMENTS = [
     {
-      applicationId: "ADM-2026-1042",
-      studentName: "Aarav Sharma",
-      dob: "2014-05-14",
-      gender: "Male",
-      applyingGrade: "Grade 6",
-      previousSchool: "Little Flower Public School",
-      parentName: "Rajesh Sharma",
-      parentPhone: "+91 98111 22334",
-      parentEmail: "rajesh.sharma@example.com",
-      feeAmount: 1500,
-      paymentStatus: "PAID",
-      upiTransactionId: "UPI609283746512",
-      upiApp: "Google Pay",
-      examDate: "2026-12-20",
-      examTime: "10:00 AM - 12:00 PM",
-      examCenter: "Main Academic Block, Room 104",
-      rollNumber: "ENT-6042",
-      submittedAt: "12 Dec 2026, 04:15 PM"
+      id: "ACH-01",
+      badge: "National Academic Rankers 2026",
+      metric: "99.4% Aggregate",
+      title: "All-India Top 3 Ranking in Senior Secondary & University Honors",
+      detail: "42 scholars scored 95%+ in Board & University Examinations with 100/100 in Applied Mathematics & Computer Science.",
+      year: "2025\u201326"
     },
     {
-      applicationId: "ADM-2026-1043",
-      studentName: "Ananya Verma",
-      dob: "2011-09-22",
-      gender: "Female",
-      applyingGrade: "Grade 9",
-      previousSchool: "St. Xavier High School",
-      parentName: "Meera Verma",
-      parentPhone: "+91 98220 77889",
-      parentEmail: "meera.verma@example.com",
-      feeAmount: 1500,
-      paymentStatus: "PENDING",
-      upiTransactionId: "",
-      upiApp: "",
-      examDate: "2026-12-20",
-      examTime: "10:00 AM - 12:30 PM",
-      examCenter: "Senior Wing Hall B",
-      rollNumber: "ENT-9043",
-      submittedAt: "14 Dec 2026, 11:30 AM"
+      id: "ACH-02",
+      badge: "National STEM & Robotics",
+      metric: "1st Place Gold",
+      title: "National Youth Robotics & AI Olympiad Champions",
+      detail: "Autonomous Rover Team won 1st place among 340+ institutions at IIT Delhi Techfest.",
+      year: "2026"
+    },
+    {
+      id: "ACH-03",
+      badge: "State Athletics & Sports",
+      metric: "18 Gold Medals",
+      title: "Inter-Campus State Championship Overall Trophy",
+      detail: "Undefeated champions in Basketball, Swimming Relay, and Track & Field Athletics.",
+      year: "2025\u201326"
+    },
+    {
+      id: "ACH-04",
+      badge: "Smart Campus & ISO Certified",
+      metric: "5-Star Rated",
+      title: "National Best Smart & Sustainable Campus Award",
+      detail: "100% solar-powered smart classrooms, AIS-140 GPS-monitored fleet, and ISO 21001 certified pedagogy.",
+      year: "2026"
     }
   ];
+
   var INITIAL_EXAM_SCHEDULES = [
     {
       id: "EX-101",
