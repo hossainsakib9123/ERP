@@ -561,29 +561,7 @@
     }
   ];
 
-    {
-      id: "ACH-04",
-      badge: "Smart Campus & ISO Certified",
-      metric: "5-Star Rated",
-      title: "National Best Smart & Sustainable Campus Award",
-      detail: "100% solar-powered smart classrooms, AIS-140 GPS-monitored fleet, and ISO 21001 certified pedagogy.",
-      year: "2026"
-    }   
-  ];
-    {
-      id: "USR-BUS-01",
-      role: "bus_staff",
-      name: "Rameshwar Singh (Driver)",
-      phone: "+91 98290 11223",
-      identifier: "RJ-20-PA-4512",
-      passcode: "BUS2026",
-      staffType: "Driver",
-      busNumber: "RJ-20-PA-4512",
-      assignedRouteId: "BUS-01",
-      extraInfo: "Driver \u2022 Bus RJ-20-PA-4512 \u2022 Route 01"
-    }
-  ];
-
+  
   ];
    var SCHOOL_ACHIEVEMENTS = [
     {
