@@ -1383,13 +1383,13 @@
       section: "A",
       parentName: "",
       parentPhone: "",
-      department: "Teaching Faculty",
            department: "Teaching Faculty",
       subjectOrRole: "",
       staffType: "Driver",
       busNumber: "RJ-20-PA-4512",
       assignedRouteId: "BUS-01"
     });
+
 
     });
     const [activeTab, setActiveTab] = useState("home");
