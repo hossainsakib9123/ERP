@@ -1392,6 +1392,84 @@
     const [activeTab, setActiveTab] = useState("home");
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [toast, setToast] = useState(null);
+        const [liveGpsActive, setLiveGpsActive] = useState(false);
+    const [liveBusData, setLiveBusData] = useState({});
+
+    // Listen to live bus coordinates from Firebase
+    useEffect(() => {
+      if (!window.firebase || !window.firebase.database) return;
+      const busesRef = window.firebase.database().ref("buses");
+      const handleValue = (snapshot) => {
+        setLiveBusData(snapshot.val() || {});
+      };
+      busesRef.on("value", handleValue);
+      return () => busesRef.off("value", handleValue);
+    }, []);
+
+    // Start Driver Phone GPS + Keep Screen Awake
+    const startLiveDriverGps = async (routeId) => {
+      if (!navigator.geolocation) {
+        showToast("GPS Not Supported", "This browser does not support live GPS.", "error");
+        return;
+      }
+      if (!window.firebase || !window.firebase.database) {
+        showToast("Firebase Missing", "Add the Firebase script to index.html first.", "error");
+        return;
+      }
+
+      try {
+        if ("wakeLock" in navigator) {
+          window._gpsWakeLock = await navigator.wakeLock.request("screen");
+        }
+      } catch (err) {
+        console.log("WakeLock skipped:", err);
+      }
+
+      window._gpsWatchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          const { latitude, longitude, speed } = pos.coords;
+          const speedKmh = speed ? Math.round(speed * 3.6) : 0;
+          window.firebase.database().ref(`buses/${routeId}`).set({
+            lat: Number(latitude.toFixed(6)),
+            lng: Number(longitude.toFixed(6)),
+            speed: speedKmh,
+            status: "LIVE",
+            driverName: currentUser?.name || "Bus Driver",
+            busNumber: currentUser?.busNumber || "RJ-20-PA-4512",
+            updatedAt: Date.now()
+          });
+        },
+        (err) => {
+          showToast("GPS Permission Needed", "Please allow Location access on your phone.", "error");
+          setLiveGpsActive(false);
+        },
+        { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
+      );
+
+      setLiveGpsActive(true);
+      showToast("Live GPS Started", `Broadcasting ${routeId} live. Keep this screen open.`);
+    };
+
+    // Stop Driver Phone GPS + Release Screen Lock
+    const stopLiveDriverGps = (routeId) => {
+      if (window._gpsWatchId !== undefined) {
+        navigator.geolocation.clearWatch(window._gpsWatchId);
+        window._gpsWatchId = undefined;
+      }
+      if (window._gpsWakeLock) {
+        window._gpsWakeLock.release().catch(() => {});
+        window._gpsWakeLock = null;
+      }
+      if (window.firebase && window.firebase.database) {
+        window.firebase.database().ref(`buses/${routeId}`).update({
+          status: "STOPPED",
+          updatedAt: Date.now()
+        });
+      }
+      setLiveGpsActive(false);
+      showToast("Live GPS Stopped", `Stopped live tracking for ${routeId}.`, "info");
+    };
+
         const [examStartTime, setExamStartTime] = useState("09:00");
     const [examEndTime, setExamEndTime] = useState("10:30");
     const formatExamTime = (time24) => {
@@ -3940,7 +4018,8 @@
           );
         })), /* @__PURE__ */ react_shim_default.createElement("div", { className: "p-4 rounded-2xl bg-blue-50/70 border border-blue-100 text-xs text-blue-950" }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "font-extrabold" }, "Faculty Advisor Remarks: "), activeStudentResult.teacherRemarks));
       })()
-    ))),activeTab === "bus_staff_desk" && isBusStaff && /* @__PURE__ */ react_shim_default.createElement("div", { className: "space-y-6" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4" }, /* @__PURE__ */ react_shim_default.createElement("div", null, /* @__PURE__ */ react_shim_default.createElement("span", { className: "inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-orange-900 bg-orange-50 px-3 py-1 rounded-full mb-2" }, /* @__PURE__ */ react_shim_default.createElement(Bus, { className: "w-3.5 h-3.5" }), activeTenant.shortName, " Transport Duty"), /* @__PURE__ */ react_shim_default.createElement("h2", { className: "text-2xl font-extrabold text-slate-900" }, "Bus Staff Duty Desk \u2014 ", currentUser?.name), /* @__PURE__ */ react_shim_default.createElement("p", { className: "text-xs text-slate-500 mt-1" }, "Assigned Bus: ", /* @__PURE__ */ react_shim_default.createElement("strong", null, currentUser?.busNumber || activeBus.busNumber), " \u2022 ", activeBus.routeName)), /* @__PURE__ */ react_shim_default.createElement("div", { className: "flex flex-wrap items-center gap-2.5" }, /* @__PURE__ */ react_shim_default.createElement(
+    ))),activeTab === "bus_staff_desk" && isBusStaff && /* @__PURE__ */ react_shim_default.createElement("div",/* @__PURE__ */ react_shim_default.createElement("div", { className: "bg-white rounded-3xl border border-slate-200 p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4" }, /* @__PURE__ */ react_shim_default.createElement("div", null, /* @__PURE__ */ react_shim_default.createElement("h3", { className: "text-base font-extrabold text-slate-900" }, liveGpsActive ? "Live GPS Broadcasting Active" : "Phone GPS Transmitter"), /* @__PURE__ */ react_shim_default.createElement("p", { className: "text-xs text-slate-500 mt-1" }, liveGpsActive ? "Your phone is sending live location to Parents & Headmaster. Screen awake lock is active." : "Tap Start Live Trip to broadcast this bus's real-time GPS location.")), !liveGpsActive ? /* @__PURE__ */ react_shim_default.createElement("button", { onClick: () => startLiveDriverGps(currentUser?.assignedRouteId || "BUS-01"), className: "px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer" }, "Start Live GPS Trip") : /* @__PURE__ */ react_shim_default.createElement("button", { onClick: () => stopLiveDriverGps(currentUser?.assignedRouteId || "BUS-01"), className: "px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold cursor-pointer" }, "Stop Live GPS Trip")), 
+ { className: "space-y-6" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4" }, /* @__PURE__ */ react_shim_default.createElement("div", null, /* @__PURE__ */ react_shim_default.createElement("span", { className: "inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-orange-900 bg-orange-50 px-3 py-1 rounded-full mb-2" }, /* @__PURE__ */ react_shim_default.createElement(Bus, { className: "w-3.5 h-3.5" }), activeTenant.shortName, " Transport Duty"), /* @__PURE__ */ react_shim_default.createElement("h2", { className: "text-2xl font-extrabold text-slate-900" }, "Bus Staff Duty Desk \u2014 ", currentUser?.name), /* @__PURE__ */ react_shim_default.createElement("p", { className: "text-xs text-slate-500 mt-1" }, "Assigned Bus: ", /* @__PURE__ */ react_shim_default.createElement("strong", null, currentUser?.busNumber || activeBus.busNumber), " \u2022 ", activeBus.routeName)), /* @__PURE__ */ react_shim_default.createElement("div", { className: "flex flex-wrap items-center gap-2.5" }, /* @__PURE__ */ react_shim_default.createElement(
       "button",
       {
         onClick: () => {
@@ -3992,7 +4071,8 @@
       },
       alertBtn.label
     )))))), 
- activeTab === "transport" && /* @__PURE__ */ react_shim_default.createElement("div", { className: "space-y-6" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4" }, /* @__PURE__ */ react_shim_default.createElement("div", null, /* @__PURE__ */ react_shim_default.createElement("span", { className: "inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-blue-900 bg-blue-50 px-3 py-1 rounded-full mb-2" }, /* @__PURE__ */ react_shim_default.createElement(Navigation, { className: "w-3.5 h-3.5" }), "AIS-140 Live Satellite GPS Telemetry"), /* @__PURE__ */ react_shim_default.createElement("h2", { className: "text-2xl font-extrabold text-slate-900" }, activeTenant.shortName, " ", terms.transportLabel)), isHeadmaster && /* @__PURE__ */ react_shim_default.createElement("div", { className: "flex bg-slate-100 p-1 rounded-2xl" }, /* @__PURE__ */ react_shim_default.createElement(
+ activeTab === "transport" && /* @__PURE__ */ react_shim_default.createElement("div",/* @__PURE__ */ react_shim_default.createElement("div", { className: "bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-3" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "flex items-center justify-between" }, /* @__PURE__ */ react_shim_default.createElement("h3", { className: "text-base font-extrabold text-slate-900" }, "Live Hardware / Phone GPS Feed (BUS-01)"), /* @__PURE__ */ react_shim_default.createElement("span", { className: liveBusData["BUS-01"]?.status === "LIVE" ? "px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold" : "px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold" }, liveBusData["BUS-01"]?.status === "LIVE" ? "LIVE NOW" : "OFFLINE")), liveBusData["BUS-01"] ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "grid sm:grid-cols-3 gap-3 text-xs" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "p-3 rounded-xl bg-slate-50 border border-slate-200" }, /* @__PURE__ */ react_shim_default.createElement("p", { className: "text-slate-500 font-bold" }, "Coordinates"), /* @__PURE__ */ react_shim_default.createElement("p", { className: "font-extrabold text-slate-900 mt-0.5" }, liveBusData["BUS-01"].lat, ", ", liveBusData["BUS-01"].lng)), /* @__PURE__ */ react_shim_default.createElement("div", { className: "p-3 rounded-xl bg-slate-50 border border-slate-200" }, /* @__PURE__ */ react_shim_default.createElement("p", { className: "text-slate-500 font-bold" }, "Live Speed"), /* @__PURE__ */ react_shim_default.createElement("p", { className: "font-extrabold text-slate-900 mt-0.5" }, liveBusData["BUS-01"].speed, " km/h")), /* @__PURE__ */ react_shim_default.createElement("div", { className: "p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center" }, /* @__PURE__ */ react_shim_default.createElement("a", { href: `https://www.google.com/maps?q=${liveBusData["BUS-01"].lat},${liveBusData["BUS-01"].lng}`, target: "_blank", rel: "noopener noreferrer", className: "text-blue-700 font-extrabold underline" }, "Open Live Pin on Google Maps"))) : /* @__PURE__ */ react_shim_default.createElement("p", { className: "text-xs text-slate-500" }, "Waiting for driver to tap Start Live GPS Trip...")), 
+ { className: "space-y-6" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4" }, /* @__PURE__ */ react_shim_default.createElement("div", null, /* @__PURE__ */ react_shim_default.createElement("span", { className: "inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-blue-900 bg-blue-50 px-3 py-1 rounded-full mb-2" }, /* @__PURE__ */ react_shim_default.createElement(Navigation, { className: "w-3.5 h-3.5" }), "AIS-140 Live Satellite GPS Telemetry"), /* @__PURE__ */ react_shim_default.createElement("h2", { className: "text-2xl font-extrabold text-slate-900" }, activeTenant.shortName, " ", terms.transportLabel)), isHeadmaster && /* @__PURE__ */ react_shim_default.createElement("div", { className: "flex bg-slate-100 p-1 rounded-2xl" }, /* @__PURE__ */ react_shim_default.createElement(
       "button",
       {
         onClick: () => {
