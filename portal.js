@@ -226,7 +226,7 @@
       badgeBg: "bg-sky-100 text-sky-900 border-sky-200",
       accentBg: "bg-sky-700",
       description: terms.isCollege ? "Pay semester & campus shuttle fees online, view your lecture timetable, mid-sem exam schedule, grade card, and live bus GPS." : "Pay school & bus fees online, view your class school periods, unit test schedule, report card, and live bus GPS.",
-      allowedTabs: ["home", "periods", "fees", "exams", "results", "transport"],
+      allowedTabs: ["home", "notice", "periods", "fees", "exams", "results", "transport"],
       defaultTab: "periods",
       demoIdentifier: terms.isCollege ? "APX-2026-4021" : "OAK-2026-0819",
       demoPasscode: "STD2026",
@@ -239,7 +239,7 @@
       badgeBg: "bg-emerald-100 text-emerald-900 border-emerald-200",
       accentBg: "bg-emerald-700",
       description: terms.isCollege ? "View your assigned department lectures, mid-sem schedules, publish semester internal marks, and manage timetables." : "View your assigned teaching periods, unit test schedules, publish student results, and manage academic timetables.",
-      allowedTabs: ["home", "periods", "exams", "results", "admin"],
+      allowedTabs: ["home", "notice", "periods", "exams", "results", "admin"],
       defaultTab: "periods",
       demoIdentifier: "sunita.verma@oakridge.edu.in",
       demoPasscode: "TCH2026",
@@ -252,7 +252,7 @@
       badgeBg: "bg-amber-100 text-amber-900 border-amber-200",
       accentBg: "bg-blue-900",
       description: terms.isCollege ? "Full oversight: All Semesters Lecture Timetables, Mid-Sem Exams, Results, Student & Faculty Shuttles, Fee Ledger, and Control Desk." : "Full oversight: All Classes School Periods, Unit Tests, Results, Student & Staff Buses, Fee Ledger, and Control Desk.",
-      allowedTabs: ["home", "periods", "exams", "results", "transport", "fee-ledger", "platform-billing", "admin"],
+      allowedTabs: ["home", "notice", "periods", "exams", "results", "transport", "fee-ledger", "platform-billing", "admin"],
       defaultTab: "periods",
       demoIdentifier: "principal@oakridge.edu.in",
       demoPasscode: "HM2026",
@@ -291,7 +291,7 @@
       badgeBg: "bg-orange-100 text-orange-900 border-orange-200",
       accentBg: "bg-orange-700",
       description: "Start or pause live GPS bus trips, manage assigned route stops, and send delay or breakdown alerts to campus control.",
-      allowedTabs: ["home", "bus_staff_desk", "transport"],
+      allowedTabs: ["home", "notice", "bus_staff_desk", "transport"],
       defaultTab: "bus_staff_desk",
       demoIdentifier: "RJ-20-PA-4512",
       demoPasscode: "BUS2026",
@@ -1392,6 +1392,52 @@
     const [activeTab, setActiveTab] = useState("home");
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [toast, setToast] = useState(null);
+        const [notices, setNotices] = useState([
+      {
+        id: "NTC-01",
+        title: "Winter Timing Update for All Classes & Buses",
+        category: "Schedule",
+        audience: "All",
+        date: "23 Dec 2026",
+        postedBy: "Principal / Headmaster",
+        body: "From Monday onwards, morning assembly starts at 08:30 AM. All school buses will run 20 minutes later than usual."
+      },
+      {
+        id: "NTC-02",
+        title: "Unit Test-III Syllabus & Admit Slip Reminder",
+        category: "Academic",
+        audience: "Students & Teachers",
+        date: "22 Dec 2026",
+        postedBy: "Principal / Headmaster",
+        body: "Teachers must finalize syllabus revision by Friday. Students should check their exam dates under the Exams tab."
+      }
+    ]);
+    const [newNoticeForm, setNewNoticeForm] = useState({
+      title: "",
+      category: "General",
+      audience: "All",
+      body: ""
+    });
+    const handlePublishNotice = (e) => {
+      e.preventDefault();
+      if (!newNoticeForm.title.trim() || !newNoticeForm.body.trim()) {
+        showToast("Missing Details", "Please enter both a notice title and message.", "error");
+        return;
+      }
+      const created = {
+        id: `NTC-${Date.now().toString().slice(-4)}`,
+        title: newNoticeForm.title.trim(),
+        category: newNoticeForm.category,
+        audience: newNoticeForm.audience,
+        date: new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }),
+        postedBy: currentUser?.name || "Headmaster",
+        body: newNoticeForm.body.trim()
+      };
+      setNotices((prev) => [created, ...prev]);
+      setNewNoticeForm({ title: "", category: "General", audience: "All", body: "" });
+      showToast("Notice Published", `"${created.title}" is now visible to students, teachers, and bus staff.`);
+    };
+
     const [admissionStep, setAdmissionStep] = useState(1);
     const [admissionAppForm, setAdmissionAppForm] = useState({
       studentName: "",
@@ -1683,6 +1729,8 @@
     const allNavItems = useMemo(
       () => [
         { id: "home", label: "Home Overview", icon: GraduationCap, moduleKey: null },
+                { id: "notices", label: "Notices", icon: AlertCircle, moduleKey: null },
+
         {
           id: "admission_portal",
           label: "Admission & Fees",
@@ -3143,7 +3191,8 @@
         className: "px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-[11px] cursor-pointer"
       },
       "Switch Role / Logout"
-    )))), /* @__PURE__ */ react_shim_default.createElement("main", { className: "flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8" }, activeTab === "periods" && (isHeadmaster || isTeacher || isStudentParent) && /* @__PURE__ */ react_shim_default.createElement("div", { className: "space-y-6" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4" }, /* @__PURE__ */ react_shim_default.createElement("div", null, /* @__PURE__ */ react_shim_default.createElement("span", { className: "inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-blue-900 bg-blue-50 px-3 py-1 rounded-full mb-2" }, /* @__PURE__ */ react_shim_default.createElement(CalendarDays, { className: "w-3.5 h-3.5" }), terms.isCollege ? "Daily Lecture & Lab Slot Allocation" : "Daily Bell Schedule & Subject Allocation"), /* @__PURE__ */ react_shim_default.createElement("h2", { className: "text-2xl font-extrabold text-slate-900" }, isHeadmaster && `Master ${terms.periodLabel} Matrix (${terms.isCollege ? "All Semesters & Branches" : "All Classes Grades 6\u201312"})`, isTeacher && `My Teaching Schedule & Assigned Batches \u2014 ${currentUser?.name}`, isStudentParent && `${lockedStudentGrade} Weekly ${terms.periodLabel}`), /* @__PURE__ */ react_shim_default.createElement("p", { className: "text-xs text-slate-500 mt-1" }, activeTenant.name, " \u2022 ", activeTenant.affiliation)), isHeadmaster && /* @__PURE__ */ react_shim_default.createElement("div", { className: "flex flex-wrap items-center gap-2.5" }, /* @__PURE__ */ react_shim_default.createElement("label", { className: "text-xs font-extrabold text-slate-700" }, "Filter ", terms.unitShort, ":"), /* @__PURE__ */ react_shim_default.createElement(
+    )))), /* @__PURE__ */ react_shim_default.createElement("main", { className: "flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8" },activeTab === "notices" && (isHeadmaster || isTeacher || isStudentParent || isBusStaff) && /* @__PURE__ */ react_shim_default.createElement("div", { className: "space-y-6" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4" }, /* @__PURE__ */ react_shim_default.createElement("div", null, /* @__PURE__ */ react_shim_default.createElement("span", { className: "inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-blue-900 bg-blue-50 px-3 py-1 rounded-full mb-2" }, /* @__PURE__ */ react_shim_default.createElement(AlertCircle, { className: "w-3.5 h-3.5" }), activeTenant.shortName, " Circulars & Announcements"), /* @__PURE__ */ react_shim_default.createElement("h2", { className: "text-2xl font-extrabold text-slate-900" }, "Campus Notice Board"), /* @__PURE__ */ react_shim_default.createElement("p", { className: "text-xs text-slate-500 mt-1" }, isHeadmaster ? "Publish official notices instantly to Students, Teachers, and Bus Staff." : "Official notices and circulars published by the Headmaster.")), /* @__PURE__ */ react_shim_default.createElement("span", { className: "px-3.5 py-1.5 rounded-full bg-slate-100 text-slate-700 text-xs font-extrabold self-start md:self-auto" }, notices.length, " Active Notice(s)")), isHeadmaster && /* @__PURE__ */ react_shim_default.createElement("form", { onSubmit: handlePublishNotice, className: "bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4" }, /* @__PURE__ */ react_shim_default.createElement("h3", { className: "text-base font-extrabold text-slate-900" }, "Publish New Notice (Headmaster Only)"), /* @__PURE__ */ react_shim_default.createElement("div", { className: "grid sm:grid-cols-3 gap-3" }, /* @__PURE__ */ react_shim_default.createElement("input", { type: "text", required: true, placeholder: "Notice Title *", value: newNoticeForm.title, onChange: (e) => setNewNoticeForm({ ...newNoticeForm, title: e.target.value }), className: "sm:col-span-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold" }), /* @__PURE__ */ react_shim_default.createElement("select", { value: newNoticeForm.category, onChange: (e) => setNewNoticeForm({ ...newNoticeForm, category: e.target.value }), className: "px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white" }, /* @__PURE__ */ react_shim_default.createElement("option", { value: "General" }, "Category: General"), /* @__PURE__ */ react_shim_default.createElement("option", { value: "Schedule" }, "Category: Schedule / Holiday"), /* @__PURE__ */ react_shim_default.createElement("option", { value: "Academic" }, "Category: Academic / Exams"), /* @__PURE__ */ react_shim_default.createElement("option", { value: "Transport" }, "Category: Bus / Transport")), /* @__PURE__ */ react_shim_default.createElement("select", { value: newNoticeForm.audience, onChange: (e) => setNewNoticeForm({ ...newNoticeForm, audience: e.target.value }), className: "px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white" }, /* @__PURE__ */ react_shim_default.createElement("option", { value: "All" }, "Audience: All"), /* @__PURE__ */ react_shim_default.createElement("option", { value: "Students & Parents" }, "Audience: Students & Parents"), /* @__PURE__ */ react_shim_default.createElement("option", { value: "Teachers" }, "Audience: Teachers"), /* @__PURE__ */ react_shim_default.createElement("option", { value: "Bus Staff" }, "Audience: Bus Staff"))), /* @__PURE__ */ react_shim_default.createElement("textarea", { rows: 3, required: true, placeholder: "Write the full notice message here...", value: newNoticeForm.body, onChange: (e) => setNewNoticeForm({ ...newNoticeForm, body: e.target.value }), className: "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs" }), /* @__PURE__ */ react_shim_default.createElement("button", { type: "submit", style: { backgroundColor: activeTenant.primaryHex }, className: "px-5 py-2.5 rounded-xl text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer" }, /* @__PURE__ */ react_shim_default.createElement(Plus, { className: "w-4 h-4" }), /* @__PURE__ */ react_shim_default.createElement("span", null, "Publish Notice Live"))), /* @__PURE__ */ react_shim_default.createElement("div", { className: "space-y-3" }, notices.map((ntc) => /* @__PURE__ */ react_shim_default.createElement("div", { key: ntc.id, className: "bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-2.5" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-900 text-[11px] font-extrabold" }, ntc.category), /* @__PURE__ */ react_shim_default.createElement("span", { className: "px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200 text-[11px] font-bold" }, "For: ", ntc.audience), /* @__PURE__ */ react_shim_default.createElement("span", { className: "text-[11px] text-slate-500 font-semibold" }, ntc.date)), isHeadmaster && /* @__PURE__ */ react_shim_default.createElement("button", { onClick: () => { setNotices((prev) => prev.filter((item) => item.id !== ntc.id)); showToast("Notice Deleted", `Removed "${ntc.title}".`, "info"); }, className: "px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold cursor-pointer" }, "Delete")), /* @__PURE__ */ react_shim_default.createElement("h3", { className: "text-base font-extrabold text-slate-900" }, ntc.title), /* @__PURE__ */ react_shim_default.createElement("p", { className: "text-xs text-slate-600 leading-relaxed" }, ntc.body), /* @__PURE__ */ react_shim_default.createElement("p", { className: "text-[11px] text-slate-400 font-semibold pt-1" }, "Posted by: ", ntc.postedBy))))), 
+ activeTab === "periods" && (isHeadmaster || isTeacher || isStudentParent) && /* @__PURE__ */ react_shim_default.createElement("div", { className: "space-y-6" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4" }, /* @__PURE__ */ react_shim_default.createElement("div", null, /* @__PURE__ */ react_shim_default.createElement("span", { className: "inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-blue-900 bg-blue-50 px-3 py-1 rounded-full mb-2" }, /* @__PURE__ */ react_shim_default.createElement(CalendarDays, { className: "w-3.5 h-3.5" }), terms.isCollege ? "Daily Lecture & Lab Slot Allocation" : "Daily Bell Schedule & Subject Allocation"), /* @__PURE__ */ react_shim_default.createElement("h2", { className: "text-2xl font-extrabold text-slate-900" }, isHeadmaster && `Master ${terms.periodLabel} Matrix (${terms.isCollege ? "All Semesters & Branches" : "All Classes Grades 6\u201312"})`, isTeacher && `My Teaching Schedule & Assigned Batches \u2014 ${currentUser?.name}`, isStudentParent && `${lockedStudentGrade} Weekly ${terms.periodLabel}`), /* @__PURE__ */ react_shim_default.createElement("p", { className: "text-xs text-slate-500 mt-1" }, activeTenant.name, " \u2022 ", activeTenant.affiliation)), isHeadmaster && /* @__PURE__ */ react_shim_default.createElement("div", { className: "flex flex-wrap items-center gap-2.5" }, /* @__PURE__ */ react_shim_default.createElement("label", { className: "text-xs font-extrabold text-slate-700" }, "Filter ", terms.unitShort, ":"), /* @__PURE__ */ react_shim_default.createElement(
       "select",
       {
         value: selectedPeriodGrade,
