@@ -281,10 +281,24 @@
       allowedTabs: ["home", "admission_portal"],
       defaultTab: "admission_portal",
       demoIdentifier: "rohan.admission@email.com",
-      demoPasscode: "ADM2027",
+            demoPasscode: "ADM2027",
       placeholderIdentifier: "Registered Email or Mobile Number"
+    },
+    bus_staff: {
+      id: "bus_staff",
+      label: terms.isCollege ? "Shuttle / Bus Staff" : "Bus Staff (Driver / Attendant)",
+      shortLabel: "Bus Staff",
+      badgeBg: "bg-orange-100 text-orange-900 border-orange-200",
+      accentBg: "bg-orange-700",
+      description: "Start or pause live GPS bus trips, manage assigned route stops, and send delay or breakdown alerts to campus control.",
+      allowedTabs: ["home", "bus_staff_desk", "transport"],
+      defaultTab: "bus_staff_desk",
+      demoIdentifier: "RJ-20-PA-4512",
+      demoPasscode: "BUS2026",
+      placeholderIdentifier: "Bus Number (e.g., RJ-20-PA-4512) or Driver Mobile"
     }
   });
+
   var INITIAL_USERS = [
     {
       id: "USR-STU-01",
@@ -430,7 +444,23 @@
       title: "National Best Smart & Sustainable Campus Award",
       detail: "100% solar-powered smart classrooms, AIS-140 GPS-monitored fleet, and ISO 21001 certified pedagogy.",
       year: "2026"
+    }      passcode: "ADM2027",
+      extraInfo: "2027\u201328 Admission Applicant"
+    },
+    {
+      id: "USR-BUS-01",
+      role: "bus_staff",
+      name: "Rameshwar Singh (Driver)",
+      phone: "+91 98290 11223",
+      identifier: "RJ-20-PA-4512",
+      passcode: "BUS2026",
+      staffType: "Driver",
+      busNumber: "RJ-20-PA-4512",
+      assignedRouteId: "BUS-01",
+      extraInfo: "Driver \u2022 Bus RJ-20-PA-4512 \u2022 Route 01"
     }
+  ];
+
   ];
   var INITIAL_APPLICATIONS = [
     {
