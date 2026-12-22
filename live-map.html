@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Bus Tracker</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+body{margin:0;font:14px system-ui,sans-serif}#map{height:70vh}
+#bar{padding:12px 16px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.pill{padding:2px 10px;border-radius:99px;font-weight:600;color:#fff}
+.live{background:#0a8f4e}.offline{background:#c62828}.finished,.no_data{background:#667}
+</style></head><body>
+<div id="bar"><span id="status" class="pill no_data">connecting…</span><span id="info"></span></div>
+<div id="map"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+// Host this page on your own site. Usage: live-map.html?bus=1&api=https://track.yourdomain.com
+// Auth: in production the API identifies the parent from the login cookie/token, not from query params.
+const q = new URLSearchParams(location.search), BUS = q.get('bus') || 1, API = q.get('api') || '';
+const QS = q.get('inst') ? '?inst=' + q.get('inst') : '';   // dev testing only (server DEV_AUTH=1)
+const map = L.map('map').setView([25.19, 75.85], 13);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '© OpenStreetMap'}).addTo(map);
+let marker, stopsDrawn = false, stops = [];
+function render(s) {
+  const st = document.getElementById('status');
+  st.textContent = s.status === 'live' ? 'Live' : s.status === 'offline' ? 'Bus offline' : s.status;
+  st.className = 'pill ' + s.status;
+  if (s.status === 'no_data') return;
+  const next = stops[s.nextStopIdx];
+  document.getElementById('info').textContent =
+    s.speedKmh + ' km/h · updated ' + s.secondsAgo + 's ago' + (next ? ' · next: ' + next.name + ' in ' + s.etaMinutes[s.nextStopIdx] + ' min' : '');
+  const ll = [s.lat, s.lng];
+  if (!marker) { marker = L.marker(ll).addTo(map); map.setView(ll, 15); } else marker.setLatLng(ll);
+}
+let started = false;
+function loadStops() {
+  return fetch(API + '/api/bus/' + BUS + '/status' + QS, {credentials: 'include'}).then(r => r.json()).then(s => {
+    if (s.stops && s.stops.length && !stopsDrawn) {
+      stops = s.stops; stopsDrawn = true;
+      stops.forEach(p => L.circleMarker([p.lat, p.lng], {radius: 6}).bindTooltip(p.name).addTo(map));
+    }
+    return s;
+  });
+}
+loadStops().then(s => {
+  render(s);
+  const es = new EventSource(API + '/api/bus/' + BUS + '/live' + QS, {withCredentials: true});
+  es.onmessage = e => { const d = JSON.parse(e.data); (stopsDrawn ? Promise.resolve() : loadStops()).then(() => render(d)); };
+  es.onerror = () => { document.getElementById('status').textContent = 'reconnecting…'; };
+});
+</script></body></html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phone as GPS device</title>
+<style>
+body{margin:0;padding:20px;font:16px system-ui,sans-serif;max-width:480px;margin:auto;background:#f6f7fb;color:#14182b}
+label{display:block;margin-top:12px;font-size:13px;color:#556}input{width:100%;padding:10px;font-size:16px;border:1px solid #ccd;border-radius:8px;box-sizing:border-box}
+button{width:100%;margin-top:16px;padding:14px;font-size:17px;font-weight:700;border:0;border-radius:10px;background:#4f46e5;color:#fff}
+button.stop{background:#c62828}.card{background:#fff;border:1px solid #e3e6ef;border-radius:12px;padding:14px;margin-top:16px;font-size:14px;line-height:1.7}
+#st{font-weight:700}.ok{color:#0a8f4e}.bad{color:#c62828}
+</style></head><body>
+<h2>Phone as GPS device</h2>
+<p style="font-size:13px;color:#556">Keep this page open and the screen on while testing. Browsers pause location in the background.</p>
+<label>Device IMEI / ID</label><input id="imei" value="PHONE-TEST-1">
+<div id="demo" class="card" style="display:none;background:#fff8e1;border-color:#f3d27a">Demo mode: no device token is configured yet, so only the test device <b>PHONE-TEST-1</b> can send locations and the token field can stay empty.</div>
+<label>Device token</label><input id="token" placeholder="the TRACKING_DEVICE_TOKEN value" autocomplete="off">
+<label>Send every (seconds)</label><input id="every" type="number" value="5" min="2">
+<button id="go">Start sending location</button>
+<div class="card">
+  Status: <span id="st">stopped</span><br>
+  Position: <span id="pos">-</span><br>
+  Accuracy: <span id="acc">-</span><br>
+  Last sent: <span id="sent">-</span><br>
+  Sent / skipped: <span id="cnt">0 / 0</span>
+</div>
+<script>
+// Same origin as the tracking server (served at /phone), so no CORS setup is needed.
+const $ = (id) => document.getElementById(id);
+const p = new URLSearchParams(location.search);
+if (p.get('imei')) $('imei').value = p.get('imei');
+if (p.get('token')) $('token').value = p.get('token');
+fetch('/api/bus/1/status', {cache: 'no-store'}).then(r => r.json()).then(j => { if (j.demoMode) $('demo').style.display = 'block'; }).catch(() => {});
+let watchId = null, lastSend = 0, sent = 0, skipped = 0, wake = null;
+
+function setStatus(t, cls) { $('st').textContent = t; $('st').className = cls || ''; }
+async function send(pos) {
+  const c = pos.coords;
+  $('pos').textContent = c.latitude.toFixed(5) + ', ' + c.longitude.toFixed(5);
+  $('acc').textContent = Math.round(c.accuracy) + ' m';
+  const gap = (+$('every').value || 5) * 1000;
+  if (Date.now() - lastSend < gap) return;
+  if (c.accuracy > 100) { skipped++; $('cnt').textContent = sent + ' / ' + skipped; setStatus('waiting for a better GPS fix', 'bad'); return; }
+  lastSend = Date.now();
+  try {
+    const r = await fetch('/ingest', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-device-token': $('token').value.trim() },
+      body: JSON.stringify({ imei: $('imei').value.trim(), lat: c.latitude, lng: c.longitude,
+        speed: c.speed != null ? c.speed * 3.6 : 0, ts: pos.timestamp })
+    });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.accepted) { sent++; setStatus('sending OK', 'ok'); }
+    else if (r.status === 401) setStatus('server rejected token/IMEI', 'bad');
+    else { skipped++; setStatus('fix rejected by server', 'bad'); }
+    $('sent').textContent = new Date().toLocaleTimeString();
+  } catch (e) { skipped++; setStatus('cannot reach server', 'bad'); }
+  $('cnt').textContent = sent + ' / ' + skipped;
+}
+async function start() {
+  if (!navigator.geolocation) return setStatus('geolocation not supported', 'bad');
+  watchId = navigator.geolocation.watchPosition(send,
+    (e) => setStatus(e.code === 1 ? 'location permission denied' : 'location error: ' + e.message, 'bad'),
+    { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+  try { wake = await navigator.wakeLock.request('screen'); } catch (e) { /* not supported: keep screen on manually */ }
+  setStatus('waiting for GPS…'); $('go').textContent = 'Stop'; $('go').className = 'stop';
+}
+function stop() {
+  navigator.geolocation.clearWatch(watchId); watchId = null; if (wake) wake.release();
+  setStatus('stopped'); $('go').textContent = 'Start sending location'; $('go').className = '';
+}
+$('go').onclick = () => (watchId === null ? start() : stop());
+document.addEventListener('visibilitychange', async () => {
+  if (watchId !== null && document.visibilityState === 'visible') { try { wake = await navigator.wakeLock.request('screen'); } catch (e) {} }
+});
+</script></body></html>
