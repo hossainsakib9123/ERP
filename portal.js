@@ -442,14 +442,16 @@
       detail: "Autonomous Rover Team won 1st place among 340+ institutions at IIT Delhi Techfest.",
       year: "2026"
     },
-    {
-      id: "ACH-03",
-      badge: "State Athletics & Sports",
-      metric: "18 Gold Medals",
-      title: "Inter-Campus State Championship Overall Trophy",
-      detail: "Undefeated champions in Basketball, Swimming Relay, and Track & Field Athletics.",
-      year: "2025\u201326"
-    },
+       {
+      id: "ACH-04",
+      badge: "Smart Campus & ISO Certified",
+      metric: "5-Star Rated",
+      title: "National Best Smart & Sustainable Campus Award",
+      detail: "100% solar-powered smart classrooms, AIS-140 GPS-monitored fleet, and ISO 21001 certified pedagogy.",
+      year: "2026"
+    }
+  ];
+
     {
       id: "ACH-04",
       badge: "Smart Campus & ISO Certified",
@@ -457,9 +459,8 @@
       title: "National Best Smart & Sustainable Campus Award",
       detail: "100% solar-powered smart classrooms, AIS-140 GPS-monitored fleet, and ISO 21001 certified pedagogy.",
       year: "2026"
-    }      passcode: "ADM2027",
-      extraInfo: "2027\u201328 Admission Applicant"
-    },
+    }   
+  ];
     {
       id: "USR-BUS-01",
       role: "bus_staff",
