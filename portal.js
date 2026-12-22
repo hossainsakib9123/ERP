@@ -1293,7 +1293,13 @@
       parentName: "",
       parentPhone: "",
       department: "Teaching Faculty",
-      subjectOrRole: ""
+           department: "Teaching Faculty",
+      subjectOrRole: "",
+      staffType: "Driver",
+      busNumber: "RJ-20-PA-4512",
+      assignedRouteId: "BUS-01"
+    });
+
     });
     const [activeTab, setActiveTab] = useState("home");
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -1599,6 +1605,9 @@
         { id: "fees", label: "Fees & Receipts", icon: CreditCard, moduleKey: "fees" },
         { id: "exams", label: terms.examLabel, icon: Calendar, moduleKey: "exams" },
         { id: "results", label: "Results & Scorecards", icon: FileText, moduleKey: "results" },
+       { id: "bus_staff_desk", label: "Bus Staff Duty Desk", icon: Navigation, moduleKey: "transport" },
+        { id: "transport", label: terms.transportLabel, icon: Bus, moduleKey: "transport" },
+
         { id: "transport", label: terms.transportLabel, icon: Bus, moduleKey: "transport" },
         { id: "fee-ledger", label: "Fee Ledger", icon: Receipt, moduleKey: "fees" },
         { id: "platform-billing", label: "Platform Billing", icon: Wallet, moduleKey: null },
@@ -1752,8 +1761,11 @@
         subjectSpecialty: authSelectedRole === "teacher" ? registerForm.subjectOrRole.trim() || "Science" : void 0,
         identifier: generatedStudentId || registerForm.identifier.trim(),
         passcode: registerForm.passcode.trim(),
-        extraInfo: authSelectedRole === "student_parent" ? `${registerForm.grade}-${registerForm.section || "A"} \u2022 ID: ${generatedStudentId}` : authSelectedRole === "teacher" ? `${registerForm.department} \u2022 ${registerForm.subjectOrRole || "Faculty Member"}` : authSelectedRole === "headmaster" ? `${terms.headLabel}` : "Careers & Recruitment Applicant"
-      };
+               staffType: authSelectedRole === "bus_staff" ? registerForm.staffType || "Driver" : void 0,
+        busNumber: authSelectedRole === "bus_staff" ? (registerForm.busNumber || "").trim() || "RJ-20-PA-4512" : void 0,
+        assignedRouteId: authSelectedRole === "bus_staff" ? registerForm.assignedRouteId || "BUS-01" : void 0,
+        extraInfo: authSelectedRole === "student_parent" ? `${registerForm.grade}-${registerForm.section || "A"} \u2022 ID: ${generatedStudentId}` : authSelectedRole === "teacher" ? `${registerForm.department} \u2022 ${registerForm.subjectOrRole || "Faculty Member"}` : authSelectedRole === "headmaster" ? `${terms.headLabel}` : authSelectedRole === "bus_staff" ? `${registerForm.staffType || "Driver"} \u2022 Bus ${(registerForm.busNumber || "").trim() || "RJ-20-PA-4512"}` : "Careers & Recruitment Applicant"
+
       setUsers((prev) => [newUser, ...prev]);
       if (authSelectedRole === "student_parent" && generatedStudentId) {
         setStudentResults((prev) => {
@@ -2511,6 +2523,8 @@
     const isOutsider = currentUser?.role === "outsider";
     const isStudentParent = currentUser?.role === "student_parent";
     const isAdmissionApplicant = currentUser?.role === "admission";
+    const isBusStaff = currentUser?.role === "bus_staff";
+
     const lockedStudentGrade = isStudentParent ? currentUser?.grade || terms.defaultUnit : null;
     const lockedStudentId = isStudentParent ? currentUser?.studentId : null;
     const tenantUnitsList = terms.unitsList;
@@ -3777,7 +3791,59 @@
           );
         })), /* @__PURE__ */ react_shim_default.createElement("div", { className: "p-4 rounded-2xl bg-blue-50/70 border border-blue-100 text-xs text-blue-950" }, /* @__PURE__ */ react_shim_default.createElement("span", { className: "font-extrabold" }, "Faculty Advisor Remarks: "), activeStudentResult.teacherRemarks));
       })()
-    ))), activeTab === "transport" && /* @__PURE__ */ react_shim_default.createElement("div", { className: "space-y-6" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4" }, /* @__PURE__ */ react_shim_default.createElement("div", null, /* @__PURE__ */ react_shim_default.createElement("span", { className: "inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-blue-900 bg-blue-50 px-3 py-1 rounded-full mb-2" }, /* @__PURE__ */ react_shim_default.createElement(Navigation, { className: "w-3.5 h-3.5" }), "AIS-140 Live Satellite GPS Telemetry"), /* @__PURE__ */ react_shim_default.createElement("h2", { className: "text-2xl font-extrabold text-slate-900" }, activeTenant.shortName, " ", terms.transportLabel)), isHeadmaster && /* @__PURE__ */ react_shim_default.createElement("div", { className: "flex bg-slate-100 p-1 rounded-2xl" }, /* @__PURE__ */ react_shim_default.createElement(
+    ))),activeTab === "bus_staff_desk" && isBusStaff && /* @__PURE__ */ react_shim_default.createElement("div", { className: "space-y-6" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4" }, /* @__PURE__ */ react_shim_default.createElement("div", null, /* @__PURE__ */ react_shim_default.createElement("span", { className: "inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-orange-900 bg-orange-50 px-3 py-1 rounded-full mb-2" }, /* @__PURE__ */ react_shim_default.createElement(Bus, { className: "w-3.5 h-3.5" }), activeTenant.shortName, " Transport Duty"), /* @__PURE__ */ react_shim_default.createElement("h2", { className: "text-2xl font-extrabold text-slate-900" }, "Bus Staff Duty Desk \u2014 ", currentUser?.name), /* @__PURE__ */ react_shim_default.createElement("p", { className: "text-xs text-slate-500 mt-1" }, "Assigned Bus: ", /* @__PURE__ */ react_shim_default.createElement("strong", null, currentUser?.busNumber || activeBus.busNumber), " \u2022 ", activeBus.routeName)), /* @__PURE__ */ react_shim_default.createElement("div", { className: "flex flex-wrap items-center gap-2.5" }, /* @__PURE__ */ react_shim_default.createElement(
+      "button",
+      {
+        onClick: () => {
+          setSimulationActive(!simulationActive);
+          showToast(
+            simulationActive ? "GPS Broadcast Paused" : "Live GPS Broadcast Started",
+            simulationActive ? "Location updates paused for this bus." : `Sharing live GPS location for ${currentUser?.busNumber || activeBus.busNumber}.`,
+            simulationActive ? "info" : "success"
+          );
+        },
+        className: `px-5 py-3 rounded-2xl text-white text-xs font-extrabold flex items-center gap-2 shadow-md cursor-pointer ${simulationActive ? "bg-rose-600 hover:bg-rose-700" : "bg-emerald-600 hover:bg-emerald-700"}`
+      },
+      simulationActive ? /* @__PURE__ */ react_shim_default.createElement(Pause, { className: "w-4 h-4" }) : /* @__PURE__ */ react_shim_default.createElement(Play, { className: "w-4 h-4" }),
+      /* @__PURE__ */ react_shim_default.createElement("span", null, simulationActive ? "Stop Live GPS Trip" : "Start Live GPS Trip")
+    ), /* @__PURE__ */ react_shim_default.createElement(
+      "button",
+      {
+        onClick: () => setActiveTab("transport"),
+        style: { backgroundColor: activeTenant.primaryHex },
+        className: "px-4 py-3 rounded-2xl text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
+      },
+      /* @__PURE__ */ react_shim_default.createElement(Navigation, { className: "w-4 h-4" }),
+      /* @__PURE__ */ react_shim_default.createElement("span", null, "Open Live Map")
+    ))), /* @__PURE__ */ react_shim_default.createElement("div", { className: "grid md:grid-cols-2 gap-6" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4" }, /* @__PURE__ */ react_shim_default.createElement("h3", { className: "text-base font-extrabold text-slate-900" }, "Route Stops & Schedule"), /* @__PURE__ */ react_shim_default.createElement("div", { className: "space-y-2.5" }, activeBus.stops.map((stop, idx) => /* @__PURE__ */ react_shim_default.createElement(
+      "div",
+      {
+        key: stop.name,
+        className: "p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs"
+      },
+      /* @__PURE__ */ react_shim_default.createElement("div", null, /* @__PURE__ */ react_shim_default.createElement("p", { className: "font-extrabold text-slate-900" }, idx + 1, ". ", stop.name), /* @__PURE__ */ react_shim_default.createElement("p", { className: "text-slate-500" }, "Scheduled: ", stop.time)),
+      /* @__PURE__ */ react_shim_default.createElement(
+        "button",
+        {
+          onClick: () => showToast("Stop Marked Reached", `${stop.name} marked completed for ${currentUser?.busNumber || activeBus.busNumber}.`),
+          className: "px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-extrabold cursor-pointer"
+        },
+        "Mark Reached"
+      )
+    )))), /* @__PURE__ */ react_shim_default.createElement("div", { className: "bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4" }, /* @__PURE__ */ react_shim_default.createElement("h3", { className: "text-base font-extrabold text-slate-900" }, "Quick Campus Control Alerts"), /* @__PURE__ */ react_shim_default.createElement("p", { className: "text-xs text-slate-500" }, "Notify the Principal and parents immediately if there is a delay on your route."), /* @__PURE__ */ react_shim_default.createElement("div", { className: "grid gap-2.5" }, [
+      { label: "Traffic Delay (10-15 mins)", msg: "Traffic delay alert sent to parents and campus office.", cls: "bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-200" },
+      { label: "Reached Campus Gate Safely", msg: "Safe arrival notification sent to all parents on this route.", cls: "bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border-emerald-200" },
+      { label: "Emergency / Breakdown SOS", msg: "Priority breakdown alert dispatched to Transport Control Room.", cls: "bg-rose-50 hover:bg-rose-100 text-rose-900 border-rose-200" }
+    ].map((alertBtn) => /* @__PURE__ */ react_shim_default.createElement(
+      "button",
+      {
+        key: alertBtn.label,
+        onClick: () => showToast(alertBtn.label, alertBtn.msg, alertBtn.label.includes("SOS") ? "error" : "info"),
+        className: `w-full py-3 px-4 rounded-2xl border text-left text-xs font-extrabold cursor-pointer ${alertBtn.cls}`
+      },
+      alertBtn.label
+    )))))), 
+ activeTab === "transport" && /* @__PURE__ */ react_shim_default.createElement("div", { className: "space-y-6" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4" }, /* @__PURE__ */ react_shim_default.createElement("div", null, /* @__PURE__ */ react_shim_default.createElement("span", { className: "inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-blue-900 bg-blue-50 px-3 py-1 rounded-full mb-2" }, /* @__PURE__ */ react_shim_default.createElement(Navigation, { className: "w-3.5 h-3.5" }), "AIS-140 Live Satellite GPS Telemetry"), /* @__PURE__ */ react_shim_default.createElement("h2", { className: "text-2xl font-extrabold text-slate-900" }, activeTenant.shortName, " ", terms.transportLabel)), isHeadmaster && /* @__PURE__ */ react_shim_default.createElement("div", { className: "flex bg-slate-100 p-1 rounded-2xl" }, /* @__PURE__ */ react_shim_default.createElement(
       "button",
       {
         onClick: () => {
@@ -4467,7 +4533,36 @@
         onChange: (e) => setRegisterForm({ ...registerForm, parentName: e.target.value }),
         className: "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
       }
-    ))), /* @__PURE__ */ react_shim_default.createElement("div", null, /* @__PURE__ */ react_shim_default.createElement("label", { className: "block text-xs font-bold text-slate-700 mb-1" }, "Create Portal Passcode *"), /* @__PURE__ */ react_shim_default.createElement(
+    ))), /* @__PURE__ */ react_shim_default.createElement("div", null,authSelectedRole === "bus_staff" && /* @__PURE__ */ react_shim_default.createElement("div", { className: "grid sm:grid-cols-3 gap-3" }, /* @__PURE__ */ react_shim_default.createElement("div", null, /* @__PURE__ */ react_shim_default.createElement("label", { className: "block text-xs font-bold text-slate-700 mb-1" }, "Staff Role *"), /* @__PURE__ */ react_shim_default.createElement(
+      "select",
+      {
+        value: registerForm.staffType,
+        onChange: (e) => setRegisterForm({ ...registerForm, staffType: e.target.value }),
+        className: "w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"
+      },
+      /* @__PURE__ */ react_shim_default.createElement("option", { value: "Driver" }, "Driver"),
+      /* @__PURE__ */ react_shim_default.createElement("option", { value: "Conductor" }, "Conductor"),
+      /* @__PURE__ */ react_shim_default.createElement("option", { value: "Lady Attendant" }, "Lady Attendant"),
+      /* @__PURE__ */ react_shim_default.createElement("option", { value: "Transport Supervisor" }, "Transport Supervisor")
+    )), /* @__PURE__ */ react_shim_default.createElement("div", null, /* @__PURE__ */ react_shim_default.createElement("label", { className: "block text-xs font-bold text-slate-700 mb-1" }, "Bus Number *"), /* @__PURE__ */ react_shim_default.createElement(
+      "input",
+      {
+        type: "text",
+        placeholder: "e.g., RJ-20-PA-4512",
+        value: registerForm.busNumber,
+        onChange: (e) => setRegisterForm({ ...registerForm, busNumber: e.target.value }),
+        className: "w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm"
+      }
+    )), /* @__PURE__ */ react_shim_default.createElement("div", null, /* @__PURE__ */ react_shim_default.createElement("label", { className: "block text-xs font-bold text-slate-700 mb-1" }, "Assigned Route *"), /* @__PURE__ */ react_shim_default.createElement(
+      "select",
+      {
+        value: registerForm.assignedRouteId,
+        onChange: (e) => setRegisterForm({ ...registerForm, assignedRouteId: e.target.value }),
+        className: "w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"
+      },
+      [...STUDENT_BUS_ROUTES, ...STAFF_BUS_ROUTES].map((b) => /* @__PURE__ */ react_shim_default.createElement("option", { key: b.id, value: b.id }, b.busNumber, " - ", b.id))
+    ))), 
+ /* @__PURE__ */ react_shim_default.createElement("label", { className: "block text-xs font-bold text-slate-700 mb-1" }, "Create Portal Passcode *"), /* @__PURE__ */ react_shim_default.createElement(
       "input",
       {
         type: "password",
