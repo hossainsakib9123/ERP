@@ -3560,13 +3560,14 @@
         tenantUnitsList.map((g) => /* @__PURE__ */ react_shim_default.createElement("option", { key: g, value: g }, g))
       )), /* @__PURE__ */ react_shim_default.createElement("div", null, /* @__PURE__ */ react_shim_default.createElement("label", { className: "block text-xs font-bold text-slate-700 mb-1" }, "Date of Birth *"), /* @__PURE__ */ react_shim_default.createElement(
         "input",
-        {
+             {
           type: "date",
           required: true,
           value: admissionAppForm.dob,
-          onChange: (e) => setAdmissionAppForm({ ...admissionAppForm, dob: e.target.value }), /* @__PURE__ */ react_shim_default.createElement("div", { className: "flex flex-col gap-1" }, /* @__PURE__ */ react_shim_default.createElement("label", { className: "text-[11px] font-bold text-slate-600" }, "Exam From"), /* @__PURE__ */ react_shim_default.createElement("input", { type: "time", required: true, value: examStartTime, onChange: (e) => setExamStartTime(e.target.value), className: "px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white" })), /* @__PURE__ */ react_shim_default.createElement("div", { className: "flex flex-col gap-1" }, /* @__PURE__ */ react_shim_default.createElement("label", { className: "text-[11px] font-bold text-slate-600" }, "Exam To"), /* @__PURE__ */ react_shim_default.createElement("input", { type: "time", required: true, value: examEndTime, onChange: (e) => setExamEndTime(e.target.value), className: "px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white" }), 
+          onChange: (e) => setAdmissionAppForm({ ...admissionAppForm, dob: e.target.value }),
           className: "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
         }
+
       )), /* @__PURE__ */ react_shim_default.createElement("div", null, /* @__PURE__ */ react_shim_default.createElement("label", { className: "block text-xs font-bold text-slate-700 mb-1" }, "Parent / Guardian Name *"), /* @__PURE__ */ react_shim_default.createElement(
         "input",
         {
