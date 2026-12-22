@@ -1392,6 +1392,17 @@
     const [activeTab, setActiveTab] = useState("home");
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [toast, setToast] = useState(null);
+        const [examStartTime, setExamStartTime] = useState("09:00");
+    const [examEndTime, setExamEndTime] = useState("10:30");
+    const formatExamTime = (time24) => {
+      if (!time24) return "";
+      const [hStr, m] = time24.split(":");
+      const h = parseInt(hStr, 10);
+      const ampm = h >= 12 ? "PM" : "AM";
+      const h12 = h % 12 || 12;
+      return `${String(h12).padStart(2, "0")}:${m} ${ampm}`;
+    };
+
         const [notices, setNotices] = useState([
       {
         id: "NTC-01",
@@ -2958,7 +2969,7 @@
         grade: newExamForm.grade,
         subject: newExamForm.subject.trim(),
         date: newExamForm.date,
-        time: newExamForm.time,
+        time: `${formatExamTime(examStartTime)} - ${formatExamTime(examEndTime)}`,
         maxMarks: Number(newExamForm.maxMarks) || 50,
         room: newExamForm.room,
         syllabus: newExamForm.syllabus.trim()
@@ -3553,7 +3564,7 @@
           type: "date",
           required: true,
           value: admissionAppForm.dob,
-          onChange: (e) => setAdmissionAppForm({ ...admissionAppForm, dob: e.target.value }),
+          onChange: (e) => setAdmissionAppForm({ ...admissionAppForm, dob: e.target.value }) /* @__PURE__ */ react_shim_default.createElement("div", { className: "flex flex-col gap-1" }, /* @__PURE__ */ react_shim_default.createElement("label", { className: "text-[11px] font-bold text-slate-600" }, "Exam From"), /* @__PURE__ */ react_shim_default.createElement("input", { type: "time", required: true, value: examStartTime, onChange: (e) => setExamStartTime(e.target.value), className: "px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white" })), /* @__PURE__ */ react_shim_default.createElement("div", { className: "flex flex-col gap-1" }, /* @__PURE__ */ react_shim_default.createElement("label", { className: "text-[11px] font-bold text-slate-600" }, "Exam To"), /* @__PURE__ */ react_shim_default.createElement("input", { type: "time", required: true, value: examEndTime, onChange: (e) => setExamEndTime(e.target.value), className: "px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white" })), 
           className: "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"
         }
       )), /* @__PURE__ */ react_shim_default.createElement("div", null, /* @__PURE__ */ react_shim_default.createElement("label", { className: "block text-xs font-bold text-slate-700 mb-1" }, "Parent / Guardian Name *"), /* @__PURE__ */ react_shim_default.createElement(
