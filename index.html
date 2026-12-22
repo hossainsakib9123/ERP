@@ -10,6 +10,20 @@
 </head>
 <body>
   <div id="root"></div>
+
+  <!-- Firebase Realtime Database (Compat CDN) -->
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-database-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      databaseURL: "PASTE_YOUR_FIREBASE_DATABASE_URL_HERE"
+    };
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+  </script>
+
   <script src="./portal.js"></script>
 </body>
 </html>
+
