@@ -1389,9 +1389,6 @@
       busNumber: "RJ-20-PA-4512",
       assignedRouteId: "BUS-01"
     });
-
-
-    });
     const [activeTab, setActiveTab] = useState("home");
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [toast, setToast] = useState(null);
