@@ -560,9 +560,6 @@
       year: "2026"
     }
   ];
-
-  
-  ];
    var SCHOOL_ACHIEVEMENTS = [
     {
       id: "ACH-01",
