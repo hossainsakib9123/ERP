@@ -401,7 +401,7 @@
       passcode: "OUT2026",
       extraInfo: "Careers & Recruitment Applicant"
     },
-    {
+       {
       id: "USR-ADM-01",
       role: "admission",
       name: "Rohan Kulkarni (Applicant)",
@@ -410,8 +410,21 @@
       identifier: "rohan.admission@email.com",
       passcode: "ADM2027",
       extraInfo: "2027\u201328 Admission Applicant"
+    },
+    {
+      id: "USR-BUS-01",
+      role: "bus_staff",
+      name: "Rameshwar Singh (Driver)",
+      phone: "+91 98290 11223",
+      identifier: "RJ-20-PA-4512",
+      passcode: "BUS2026",
+      staffType: "Driver",
+      busNumber: "RJ-20-PA-4512",
+      assignedRouteId: "BUS-01",
+      extraInfo: "Driver \u2022 Bus RJ-20-PA-4512 \u2022 Route 01"
     }
   ];
+
   var SCHOOL_ACHIEVEMENTS = [
     {
       id: "ACH-01",
