@@ -1853,7 +1853,7 @@
         busNumber: authSelectedRole === "bus_staff" ? (registerForm.busNumber || "").trim() || "RJ-20-PA-4512" : void 0,
         assignedRouteId: authSelectedRole === "bus_staff" ? registerForm.assignedRouteId || "BUS-01" : void 0,
         extraInfo: authSelectedRole === "student_parent" ? `${registerForm.grade}-${registerForm.section || "A"} \u2022 ID: ${generatedStudentId}` : authSelectedRole === "teacher" ? `${registerForm.department} \u2022 ${registerForm.subjectOrRole || "Faculty Member"}` : authSelectedRole === "headmaster" ? `${terms.headLabel}` : authSelectedRole === "bus_staff" ? `${registerForm.staffType || "Driver"} \u2022 Bus ${(registerForm.busNumber || "").trim() || "RJ-20-PA-4512"}` : "Careers & Recruitment Applicant"
-
+      };
       setUsers((prev) => [newUser, ...prev]);
       if (authSelectedRole === "student_parent" && generatedStudentId) {
         setStudentResults((prev) => {
