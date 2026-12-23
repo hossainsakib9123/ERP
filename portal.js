@@ -1394,6 +1394,16 @@
     const [toast, setToast] = useState(null);
         const [liveGpsActive, setLiveGpsActive] = useState(false);
     const [liveBusData, setLiveBusData] = useState({});
+    // Listen to live bus coordinates from Firebase
+    useEffect(() => {
+      if (!window.firebase || !window.firebase.database) return;
+      const busesRef = window.firebase.database().ref("buses");
+      const handleValue = (snapshot) => {
+        setLiveBusData(snapshot.val() || {});
+      };
+      busesRef.on("value", handleValue);
+      return () => busesRef.off("value", handleValue);
+    }, []);
 
        // Render & update live Leaflet OpenStreetMap inside Transport tab
     useEffect(() => {
