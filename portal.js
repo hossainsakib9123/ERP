@@ -1395,16 +1395,47 @@
         const [liveGpsActive, setLiveGpsActive] = useState(false);
     const [liveBusData, setLiveBusData] = useState({});
 
-    // Listen to live bus coordinates from Firebase
+       // Render & update live Leaflet OpenStreetMap inside Transport tab
     useEffect(() => {
-      if (!window.firebase || !window.firebase.database) return;
-      const busesRef = window.firebase.database().ref("buses");
-      const handleValue = (snapshot) => {
-        setLiveBusData(snapshot.val() || {});
-      };
-      busesRef.on("value", handleValue);
-      return () => busesRef.off("value", handleValue);
-    }, []);
+      if (activeTab !== "transport" || !window.L) return;
+      const mapEl = document.getElementById("live-bus-map");
+      if (!mapEl) return;
+
+      const bus = liveBusData["BUS-01"];
+      const lat = bus?.lat || 25.1825;
+      const lng = bus?.lng || 75.8391;
+
+      if (!window._leafletBusMap) {
+        const map = window.L.map(mapEl).setView([lat, lng], 15);
+        window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "&copy; OpenStreetMap contributors"
+        }).addTo(map);
+        window._leafletBusMarker = window.L.marker([lat, lng]).addTo(map);
+        window._leafletBusMap = map;
+      } else {
+        window._leafletBusMap.setView([lat, lng], window._leafletBusMap.getZoom());
+        if (window._leafletBusMarker) {
+          window._leafletBusMarker.setLatLng([lat, lng]);
+        }
+      }
+
+      if (window._leafletBusMarker) {
+        const label = bus?.status === "LIVE"
+          ? `<b>BUS-01 (LIVE)</b><br/>Speed: ${bus.speed || 0} km/h`
+          : "<b>BUS-01 (Offline)</b><br/>Waiting for driver GPS...";
+        window._leafletBusMarker.bindPopup(label);
+      }
+    }, [activeTab, liveBusData]);
+
+    // Clean up map when leaving Transport tab so it reloads cleanly next time
+    useEffect(() => {
+      if (activeTab !== "transport" && window._leafletBusMap) {
+        window._leafletBusMap.remove();
+        window._leafletBusMap = null;
+        window._leafletBusMarker = null;
+      }
+    }, [activeTab]);
+
 
     // Start Driver Phone GPS + Keep Screen Awake
     const startLiveDriverGps = async (routeId) => {
@@ -4071,7 +4102,8 @@
       },
       alertBtn.label
     )))))), 
-activeTab === "transport" && /* @__PURE__ */ react_shim_default.createElement("div", { className: "space-y-6" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-3" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "flex items-center justify-between" }, /* @__PURE__ */ react_shim_default.createElement("h3", { className: "text-base font-extrabold text-slate-900" }, "Live Hardware / Phone GPS Feed (BUS-01)"), /* @__PURE__ */ react_shim_default.createElement("span", { className: liveBusData["BUS-01"]?.status === "LIVE" ? "px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold" : "px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold" }, liveBusData["BUS-01"]?.status === "LIVE" ? "LIVE NOW" : "OFFLINE")), liveBusData["BUS-01"] ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "grid sm:grid-cols-3 gap-3 text-xs" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "p-3 rounded-xl bg-slate-50 border border-slate-200" }, /* @__PURE__ */ react_shim_default.createElement("p", { className: "text-slate-500 font-bold" }, "Coordinates"), /* @__PURE__ */ react_shim_default.createElement("p", { className: "font-extrabold text-slate-900 mt-0.5" }, liveBusData["BUS-01"].lat, ", ", liveBusData["BUS-01"].lng)), /* @__PURE__ */ react_shim_default.createElement("div", { className: "p-3 rounded-xl bg-slate-50 border border-slate-200" }, /* @__PURE__ */ react_shim_default.createElement("p", { className: "text-slate-500 font-bold" }, "Live Speed"), /* @__PURE__ */ react_shim_default.createElement("p", { className: "font-extrabold text-slate-900 mt-0.5" }, liveBusData["BUS-01"].speed, " km/h")), /* @__PURE__ */ react_shim_default.createElement("div", { className: "p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center" }, /* @__PURE__ */ react_shim_default.createElement("a", { href: `https://www.google.com/maps?q=${liveBusData["BUS-01"].lat},${liveBusData["BUS-01"].lng}`, target: "_blank", rel: "noopener noreferrer", className: "text-blue-700 font-extrabold underline" }, "Open Live Pin on Google Maps"))) : /* @__PURE__ */ react_shim_default.createElement("p", { className: "text-xs text-slate-500" }, "Waiting for driver to tap Start Live GPS Trip...")),
+activeTab === "transport" && /* @__PURE__ */ react_shim_default.createElement("div", { className: "space-y-6" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-3" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "flex items-center justify-between" }, /* @__PURE__ */ react_shim_default.createElement("h3", { className: "text-base font-extrabold text-slate-900" }, "Live Hardware / Phone GPS Feed (BUS-01)"), /* @__PURE__ */ react_shim_default.createElement("span", { className: liveBusData["BUS-01"]?.status === "LIVE" ? "px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold" : "px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold" }, liveBusData["BUS-01"]?.status === "LIVE" ? "LIVE NOW" : "OFFLINE")), liveBusData["BUS-01"] ? /* @__PURE__ */ react_shim_default.createElement("div", { className: "grid sm:grid-cols-3 gap-3 text-xs" }, /* @__PURE__ */ react_shim_default.createElement("div", { className: "p-3 rounded-xl bg-slate-50 border border-slate-200" }, /* @__PURE__ */ react_shim_default.createElement("p", { className: "text-slate-500 font-bold" }, "Coordinates"), /* @__PURE__ */ react_shim_default.createElement("p", { className: "font-extrabold text-slate-900 mt-0.5" }, liveBusData["BUS-01"].lat, ", ", liveBusData["BUS-01"].lng)), /* @__PURE__ */ react_shim_default.createElement("div", { className: "p-3 rounded-xl bg-slate-50 border border-slate-200" }, /* @__PURE__ */ react_shim_default.createElement("p", { className: "text-slate-500 font-bold" }, "Live Speed"), /* @__PURE__ */ react_shim_default.createElement("p", { className: "font-extrabold text-slate-900 mt-0.5" }, liveBusData["BUS-01"].speed, " km/h")), /* @__PURE__ */ react_shim_default.createElement("div", { className: "p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center" }, /* @__PURE__ */ react_shim_default.createElement("a", { href: `https://www.google.com/maps?q=${liveBusData["BUS-01"].lat},${liveBusData["BUS-01"].lng}`, target: "_blank", rel: "noopener noreferrer", className: "text-blue-700 font-extrabold underline" }, "Open Live Pin on Google Maps"))) : /* @__PURE__ */ react_shim_default.createElement("p", { className: "text-xs text-slate-500" },"Waiting for driver to tap Start Live GPS Trip..."), /* @__PURE__ */ react_shim_default.createElement("div", { id: "live-bus-map", className: "w-full h-72 rounded-2xl border border-slate-200 overflow-hidden z-0" })),
+
  /* @__PURE__ */ react_shim_default.createElement("div", { className: "bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4" }, /* @__PURE__ */ react_shim_default.createElement("div", null, /* @__PURE__ */ react_shim_default.createElement("span", { className: "inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-blue-900 bg-blue-50 px-3 py-1 rounded-full mb-2" }, /* @__PURE__ */ react_shim_default.createElement(Navigation, { className: "w-3.5 h-3.5" }), "AIS-140 Live Satellite GPS Telemetry"), /* @__PURE__ */ react_shim_default.createElement("h2", { className: "text-2xl font-extrabold text-slate-900" }, activeTenant.shortName, " ", terms.transportLabel)), isHeadmaster && /* @__PURE__ */ react_shim_default.createElement("div", { className: "flex bg-slate-100 p-1 rounded-2xl" }, /* @__PURE__ */ react_shim_default.createElement(
       "button",
       {
